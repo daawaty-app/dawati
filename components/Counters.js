@@ -11,9 +11,9 @@ export default function Counters({ stats, S = DEFAULTS }) {
   const s = stats;
   return (
     <div className="st">
-      <div><b>{ar(s?.delivered)}</b><span>{S.cnt1}</span></div>
-      <div><b style={{ color: 'var(--k)' }}>{s?.successRate == null ? '—' : ar(s.successRate) + '٪'}</b><span>{S.cnt2}</span></div>
-      <div><b>{ar(s?.available)}</b><span>{S.cnt3}</span></div>
+      <div><b>{ar(s?.total)}</b><span>{S.cnt1}</span></div>
+      <div><b style={{ color: 'var(--k)' }}>{ar(s?.sent)}</b><span>{S.cnt2}</span></div>
+      <div><b>{ar(s?.gifts)}</b><span>{S.cnt3}</span></div>
       <div><b>{ar(s?.waiting)}</b><span>{S.cnt4}</span></div>
     </div>
   );
