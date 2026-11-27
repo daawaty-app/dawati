@@ -7,7 +7,7 @@ export default function Home({ S = DEFAULTS }) {
   const s = useStats();
   return (<>
     <div className="hero">
-      <div>
+      <div className="up">
         <span className="pill"><i />{S.heroBadge}</span>
         <h1>{S.heroT1} <span>{S.heroT2}</span> {S.heroT3}</h1>
         <p className="lead">{S.heroLead}</p>
