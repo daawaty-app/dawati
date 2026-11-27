@@ -29,7 +29,7 @@ async function genOg(v, logoUrl) {
   x.fillStyle = v.c_muted; fit(v.ogDesc, 640, 30, 400); x.fillText(v.ogDesc, 1090, 445);
   return c.toDataURL('image/jpeg', 0.88);
 }
-const card = { background: 'rgba(255,255,255,.04)', border: '1px solid var(--l)', borderRadius: 16, padding: 18, marginBottom: 16 };
+const card = { background: 'var(--card)', border: '1px solid var(--l)', borderRadius: 6, padding: 18, marginBottom: 16 };
 const lab = { display: 'block', fontSize: 14, color: 'var(--m)', margin: '10px 0 4px' };
 export default function Admin() {
   const [key, setKey] = useState('');
@@ -63,7 +63,7 @@ export default function Admin() {
     if (!r.ok) return setMsg('حصلت مشكلة، جرّب تاني (ممكن الصورة كبيرة)');
     setLogo(undefined); setOg(undefined); setAuto(false); await loadSettings(); setMsg('اتحفظ ✓ افتح الموقع وشوف التغيير.');
   };
-  const resetAll = async () => { if (!confirm('ترجّع كل حاجة للإعدادات الأصلية؟')) return; await fetch('/api/settings', { method: 'POST', headers: H, body: JSON.stringify({ reset: true }) }); setLogo(undefined); setOg(undefined); setAuto(false); await loadSettings(); setMsg('اتساوى كل شيء زي الأول ✓'); };
+  const resetAll = async () => { if (!confirm('ترجّع كل حاجة للإعدادات الأصلية؟')) return; await fetch('/api/settings', { method: 'POST', headers: H, body: JSON.stringify({ reset: true }) }); try { const d = (await (await fetch('/api/settings')).json()).settings; await fetch('/api/settings', { method: 'POST', headers: H, body: JSON.stringify({ og: await genOg(d, null) }) }); } catch {} setLogo(undefined); setOg(undefined); setAuto(false); await loadSettings(); setMsg('اتساوى كل شيء زي الأول ✓'); };
   const act = async (kind, id, action) => { await fetch('/api/admin', { method: 'POST', headers: H, body: JSON.stringify({ kind, id, action }) }); loadRows(); };
   const fmt = (t) => new Date(t).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
   const urlOf = (t) => { const m = String(t).match(/https:\/\/[^\s]+/); return m ? m[0] : null; };
@@ -89,7 +89,7 @@ export default function Admin() {
         <div style={card}>
           <h3 style={{ marginTop: 0 }}>الشعار (اللوجو)</h3>
           <div className="row" style={{ alignItems: 'center' }}>
-            <img src={logoSrc} alt="" style={{ width: 88, height: 88, borderRadius: 20, background: 'rgba(255,255,255,.05)', objectFit: 'contain' }} />
+            <img src={logoSrc} alt="" style={{ width: 88, height: 88, borderRadius: 20, background: '#eee', objectFit: 'contain' }} />
             <label className="btn ghost" style={{ cursor: 'pointer' }}>اختار صورة جديدة<input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files[0]; if (f) { setLogo(await fitImage(f, 256, 256, 'contain', 'image/png')); if (og === undefined) setAuto(true); } }} /></label>
             <button className="btn ghost" onClick={() => { setLogo(null); if (og === undefined) setAuto(true); }}>رجّع الشعار الأصلي</button>
           </div>
@@ -156,4 +156,4 @@ export default function Admin() {
       {tab === 'gift' && gifts && !gifts.length && <p style={{ color: 'var(--m)' }}>مفيش دعوات مستلمة لسه.</p>}
     </div>
   );
-}
+                               }
