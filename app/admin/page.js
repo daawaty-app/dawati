@@ -43,15 +43,16 @@ export default function Admin() {
   const [auto, setAuto] = useState(false);
   const [msg, setMsg] = useState('');
   const [rows, setRows] = useState(null);
+  const [gifts, setGifts] = useState(null);
   const H = { 'x-admin-key': key, 'Content-Type': 'application/json' };
   const loadSettings = async () => { const r = await (await fetch('/api/settings')).json(); setV(r.settings); setHas({ logo: r.hasLogo, og: r.hasOg }); };
-  const loadRows = async (k = key) => { const r = await fetch('/api/admin', { headers: { 'x-admin-key': k } }); if (r.ok) setRows((await r.json()).invites); };
+  const loadRows = async (k = key) => { const r = await fetch('/api/admin', { headers: { 'x-admin-key': k } }); if (r.ok) { const d = await r.json(); setRows(d.reqs); setGifts(d.gifts); } };
   const login = async () => {
     const r = await fetch('/api/admin', { headers: { 'x-admin-key': key } });
     if (!r.ok) return setErr('المفتاح غلط');
-    setErr(''); setOk(true); sessionStorage.setItem('dk', key); setRows((await r.json()).invites); loadSettings();
+    setErr(''); setOk(true); sessionStorage.setItem('dk', key); { const d = await r.json(); setRows(d.reqs); setGifts(d.gifts); } loadSettings();
   };
-  useEffect(() => { const k = sessionStorage.getItem('dk'); if (k) { setKey(k); fetch('/api/admin', { headers: { 'x-admin-key': k } }).then(async (r) => { if (r.ok) { setOk(true); setRows((await r.json()).invites); loadSettings(); } }); } }, []);
+  useEffect(() => { const k = sessionStorage.getItem('dk'); if (k) { setKey(k); fetch('/api/admin', { headers: { 'x-admin-key': k } }).then(async (r) => { if (r.ok) { setOk(true); { const d = await r.json(); setRows(d.reqs); setGifts(d.gifts); } loadSettings(); } }); } }, []);
   const set = (k, val) => { setV((o) => ({ ...o, [k]: val })); if (/^(name|tagline|c_|ogDesc)/.test(k) && og === undefined) setAuto(true); };
   const save = async () => {
     setMsg('بيتحفظ...');
@@ -63,7 +64,9 @@ export default function Admin() {
     setLogo(undefined); setOg(undefined); setAuto(false); await loadSettings(); setMsg('اتحفظ ✓ افتح الموقع وشوف التغيير.');
   };
   const resetAll = async () => { if (!confirm('ترجّع كل حاجة للإعدادات الأصلية؟')) return; await fetch('/api/settings', { method: 'POST', headers: H, body: JSON.stringify({ reset: true }) }); setLogo(undefined); setOg(undefined); setAuto(false); await loadSettings(); setMsg('اتساوى كل شيء زي الأول ✓'); };
-  const act = async (id, action) => { await fetch('/api/admin', { method: 'POST', headers: H, body: JSON.stringify({ id, action }) }); loadRows(); };
+  const act = async (kind, id, action) => { await fetch('/api/admin', { method: 'POST', headers: H, body: JSON.stringify({ kind, id, action }) }); loadRows(); };
+  const fmt = (t) => new Date(t).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' });
+  const urlOf = (t) => { const m = String(t).match(/https:\/\/[^\s]+/); return m ? m[0] : null; };
   if (!ok) return (
     <div style={{ maxWidth: 420, margin: '60px auto' }}>
       <div style={{ fontSize: 30, fontWeight: 800, marginBottom: 14 }}>لوحة التحكم</div>
@@ -78,7 +81,8 @@ export default function Admin() {
       <div style={{ fontSize: 30, fontWeight: 800, marginBottom: 12 }}>لوحة التحكم</div>
       <div className="row" style={{ marginBottom: 16 }}>
         <button className={'btn' + (tab === 'set' ? '' : ' ghost')} onClick={() => setTab('set')}>شكل ومحتوى الموقع</button>
-        <button className={'btn' + (tab === 'inv' ? '' : ' ghost')} onClick={() => { setTab('inv'); loadRows(); }}>الدعوات</button>
+        <button className={'btn' + (tab === 'req' ? '' : ' ghost')} onClick={() => { setTab('req'); loadRows(); }}>الطلبات{rows ? ' (' + rows.filter((x) => x.status !== 'sent').length + ')' : ''}</button>
+        <button className={'btn' + (tab === 'gift' ? '' : ' ghost')} onClick={() => { setTab('gift'); loadRows(); }}>الدعوات المستلمة{gifts ? ' (' + gifts.filter((x) => x.status !== 'sent').length + ')' : ''}</button>
         <a className="btn ghost" href="/" target="_blank">فتح الموقع</a>
       </div>
       {tab === 'set' && v && (<>
@@ -131,14 +135,25 @@ export default function Admin() {
           </div>
         </div>
       </>)}
-      {tab === 'inv' && (rows ? rows.map((i) => (
-        <div key={i.id} style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', opacity: i.status === 'hidden' ? 0.5 : 1 }}>
-          <div style={{ flex: 1, minWidth: 220 }}><div style={{ direction: 'ltr', textAlign: 'left', fontSize: 13, wordBreak: 'break-all' }}>{i.url}</div><div style={{ color: 'var(--m)', fontSize: 13 }}>{i.donor} · اتاخد {i.taken}/{i.max} · نجح {i.confirmed} · بلاغات {i.flags} · {i.status === 'hidden' ? 'مخفي' : 'ظاهر'}</div></div>
-          <button className="btn ghost" onClick={() => act(i.id, i.status === 'hidden' ? 'show' : 'hide')}>{i.status === 'hidden' ? 'إظهار' : 'إخفاء'}</button>
-          <button className="btn ghost" onClick={() => confirm('حذف نهائي؟') && act(i.id, 'delete')}>حذف</button>
+      {tab === 'req' && (rows ? rows.map((i) => (
+        <div key={i.id} style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', opacity: i.status === 'sent' ? 0.55 : 1 }}>
+          <div style={{ flex: 1, minWidth: 200 }}><div style={{ direction: 'ltr', textAlign: 'right', fontSize: 20, fontWeight: 700 }}>+{i.phone}</div><div style={{ color: 'var(--m)', fontSize: 13 }}>{fmt(i.ts)} · {i.status === 'sent' ? 'اتبعتت ✓' : 'جديد'}</div></div>
+          <a className="btn" style={{ padding: '10px 18px', fontSize: 15 }} href={'https://wa.me/' + i.phone} target="_blank" rel="noopener noreferrer">افتح واتساب</a>
+          <button className="btn ghost" onClick={() => act('req', i.id, i.status === 'sent' ? 'new' : 'sent')}>{i.status === 'sent' ? 'رجّعه جديد' : 'اتبعتت ✓'}</button>
+          <button className="btn ghost" onClick={() => confirm('حذف؟') && act('req', i.id, 'delete')}>حذف</button>
         </div>
       )) : <p>...</p>)}
-      {tab === 'inv' && rows && !rows.length && <p style={{ color: 'var(--m)' }}>مفيش دعوات لسه.</p>}
+      {tab === 'req' && rows && !rows.length && <p style={{ color: 'var(--m)' }}>مفيش طلبات لسه.</p>}
+      {tab === 'gift' && (gifts ? gifts.map((i) => (
+        <div key={i.id} style={{ ...card, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', opacity: i.status === 'sent' ? 0.55 : 1 }}>
+          <div style={{ flex: 1, minWidth: 220 }}><div style={{ direction: 'ltr', textAlign: 'left', fontSize: 14, wordBreak: 'break-all' }}>{i.text}</div><div style={{ color: 'var(--m)', fontSize: 13 }}>{i.name || 'فاعل خير'} · {fmt(i.ts)} · {i.status === 'sent' ? 'اتستخدمت ✓' : 'جديدة'}</div></div>
+          {urlOf(i.text) && <a className="btn ghost" href={urlOf(i.text)} target="_blank" rel="noopener noreferrer">افتح</a>}
+          <button className="btn ghost" onClick={() => navigator.clipboard?.writeText(i.text)}>انسخ</button>
+          <button className="btn ghost" onClick={() => act('gift', i.id, i.status === 'sent' ? 'new' : 'sent')}>{i.status === 'sent' ? 'رجّعها جديدة' : 'اتستخدمت ✓'}</button>
+          <button className="btn ghost" onClick={() => confirm('حذف؟') && act('gift', i.id, 'delete')}>حذف</button>
+        </div>
+      )) : <p>...</p>)}
+      {tab === 'gift' && gifts && !gifts.length && <p style={{ color: 'var(--m)' }}>مفيش دعوات مستلمة لسه.</p>}
     </div>
   );
-          }
+}
