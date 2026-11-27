@@ -13,7 +13,7 @@ export default async function Page() {
       <div className="f"><div className="n">٣</div><h3>{S.s3t}</h3><p>{S.s3d}</p></div>
     </div>
     <div className="pv">
-      <div><h2>خصوصيتك أولًا</h2><p style={{ color: 'var(--m)' }}>دعواتي مجتمع مستقل، مش تابع رسميًا لـ Instinct. <Link href="/privacy" style={{ color: 'var(--k)' }}>اقرأ سياسة الخصوصية</Link></p></div>
+      <div><h2>خصوصيتك أولًا</h2><p style={{ color: 'var(--m)' }}>دعواتي مجتمع مستقل، مش تابع رسميًا لـ Instinct. <Link href="/privacy">اقرأ سياسة الخصوصية</Link></p></div>
       <ul><li>رقمك بيتستخدم <b>بس</b> عشان صاحب الموقع يبعتلك الدعوة على واتساب.</li><li>الدعوات اللي بتسيبها <b>مبتتعرضش</b> لأي حد.</li><li>الدعوات <b>مجانية</b> ومش للبيع.</li></ul>
     </div>
   </>);
