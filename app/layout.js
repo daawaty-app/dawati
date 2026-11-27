@@ -30,7 +30,7 @@ export default async function Root({ children }) {
         <div className="w">
           <nav>
             <Link href="/" className="br"><img src={logo} alt="" /><span>{S.name}</span></Link>
-            <div className="nl"><Link href="/#how">إزاي بتشتغل</Link><Link href="/leaderboard">المتبرعين</Link><Link href="/guide">الدليل</Link><Link href="/privacy">الخصوصية</Link></div>
+            <div className="nl"><Link href="/#how">إزاي بتشتغل</Link><Link href="/guide">الدليل</Link><Link href="/privacy">الخصوصية</Link></div>
             <Link href="/#take" className="cta">هات دعوة</Link>
           </nav>
           {children}
