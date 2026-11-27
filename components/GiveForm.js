@@ -6,7 +6,7 @@ export default function GiveForm() {
     e.preventDefault(); setBusy(true); setMsg(null);
     const r = await fetch('/api/give', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, name }) });
     setBusy(false);
-    if (r.ok) { setMsg({ t: 'ok', m: 'وصلت الدعوة لصاحب الموقع. شكرًا ليك! 💛' }); setText(''); }
+    if (r.ok) { setMsg({ t: 'ok', m: 'وصلت الدعوة لصاحب الموقع. شكرًا ليك!' }); setText(''); }
     else setMsg({ t: 'err', m: r.status === 429 ? 'بعتّ كتير النهاردة. جرّب بكرة.' : 'الصق الدعوة الأول.' });
   };
   return (
