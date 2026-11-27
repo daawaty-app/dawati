@@ -2,19 +2,20 @@
 import { useStats } from './Counters';
 import Counters from './Counters';
 import TakeFlow from './TakeFlow';
-export default function Home() {
+import { DEFAULTS } from '@/lib/fields';
+export default function Home({ S = DEFAULTS }) {
   const s = useStats();
   return (<>
     <div className="hero">
       <div>
-        <span className="pill"><i />مجتمع مستقل · مجاني ١٠٠٪</span>
-        <h1>خد دعوة، <span>وادّي الدور</span> للي بعدك</h1>
-        <p className="lead">ادخل Instinct بدعوة مجانية من ناس جربوا قبلك. وبعد ما تدخل، سيب دعوة لواحد بعدك.</p>
-        <div className="row"><a className="btn" href="#take">هات دعوتك دلوقتي</a><a className="btn ghost" href="/give">سيب دعواتك</a></div>
-        <div className="tr"><span><b>✓</b> من غير إيميل</span><span><b>✓</b> من غير رقم موبايل</span><span><b>✓</b> مجاني دايمًا</span></div>
+        <span className="pill"><i />{S.heroBadge}</span>
+        <h1>{S.heroT1} <span>{S.heroT2}</span> {S.heroT3}</h1>
+        <p className="lead">{S.heroLead}</p>
+        <div className="row"><a className="btn" href="#take">{S.btnTake}</a><a className="btn ghost" href="/give">{S.btnGive}</a></div>
+        <div className="tr"><span><b>✓</b> {S.trust1}</span><span><b>✓</b> {S.trust2}</span><span><b>✓</b> {S.trust3}</span></div>
       </div>
       <TakeFlow stats={s} />
     </div>
-    <Counters stats={s} />
+    <Counters stats={s} S={S} />
   </>);
 }
