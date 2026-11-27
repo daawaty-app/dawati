@@ -21,7 +21,7 @@ export default function TakeFlow() {
       </>) : (<>
         <h3>اطلب دعوة</h3>
         <p>اكتب رقم موبايلك (واتساب) وصاحب الموقع هيبعتلك دعوة بنفسه.</p>
-        <input className="in" type="tel" inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01012345678 أو +201012345678" />
+        <input className="in" type="tel" inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01012345678" />
         <div className="warn" style={{ marginTop: 10 }}>رقمك بيتستخدم بس عشان صاحب الموقع يبعتلك الدعوة على واتساب. مبيظهرش لأي حد ومبنشاركوش.</div>
         <button className="btn" style={{ width: '100%', marginTop: 12 }} disabled={busy || phone.trim().length < 8}>{busy ? 'ثواني…' : 'ابعتلي دعوة'}</button>
         {msg && <div className="err">{msg}</div>}
