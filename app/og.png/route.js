@@ -1,5 +1,9 @@
 import data from '@/lib/ogdata';
-export const dynamic = 'force-static';
-export function GET() {
-  return new Response(Buffer.from(data, 'base64'), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' } });
+import { rget, imgKeys } from '@/lib/settings';
+import { dataResponse } from '@/lib/img';
+export const dynamic = 'force-dynamic';
+export async function GET() {
+  const r = dataResponse(await rget(imgKeys.og));
+  if (r) return r;
+  return new Response(Buffer.from(data, 'base64'), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' } });
 }
